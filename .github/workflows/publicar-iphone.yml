@@ -1,0 +1,41 @@
+name: Publicar IPA de prueba
+on:
+  workflow_run:
+    workflows: ['iPhone · IPA sin firmar']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publicar:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - name: Verificar procedencia y descargar archivo
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GH_REPO" '.head_repository.full_name==$repo and .head_branch=="main" and .path==".github/workflows/iphone.yml" and .conclusion=="success"' run.json
+          gh run download "$RUN_ID" --name Jon-Contabilidad-iPhone
+          file=Jon-Contabilidad-sin-firmar.ipa
+          test -s "$file"
+          test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(cut -d' ' -f1 iphone.sha256)"
+          unzip -tq "$file"
+          unzip -Z1 "$file" | grep -x 'Payload/App.app/App'
+      - name: Subir a la versión privada en GitHub
+        run: |
+          set -euo pipefail
+          tag="ios-prueba-$RUN_ID"
+          gh release create "$tag" Jon-Contabilidad-sin-firmar.ipa iphone.sha256 --target "$(jq -r .head_sha run.json)" --prerelease --title 'Jon Contabilidad · iPhone' --notes 'IPA sin firmar para iOS 16 o superior. Requiere firma personal antes de instalar. Consulta el README para Windows o usa Safari en https://jon-contabilidad.jon-contabilidad.workers.dev.'
