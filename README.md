@@ -11,7 +11,15 @@ Abre [Jon Contabilidad en HTTPS](https://jon-contabilidad.jon-contabilidad.worke
 3. Desde el otro dispositivo inicia sesión con el mismo correo y contraseña. Pulsa **Sincronizar** después de guardar en el primer dispositivo.
 4. El libro remoto empieza vacío. La base SQLite del equipo, las sesiones y las cuentas locales permanecen separadas de la nube.
 
-La compilación privada usa el mismo código React con Capacitor 7.4.3 y Android SDK 35 en GitHub Actions. El proyecto nativo principal mantiene Capacitor 9. La APK tiene firma de depuración temporal. Una compilación posterior puede requerir desinstalar la anterior si cambia la firma. No se distribuye por Play Store. Para iPhone se ofrece acceso web y el proyecto Xcode, sin instalador nativo firmado.
+La compilación privada usa el mismo código React con Capacitor 7.4.3 y Android SDK 35 en GitHub Actions. El proyecto nativo principal mantiene Capacitor 9. La APK tiene firma de depuración temporal. Una compilación posterior puede requerir desinstalar la anterior si cambia la firma. No se distribuye por Play Store. Para iPhone se ofrece acceso web y un flujo de compilación de IPA para firma personal.
+
+## iPhone desde Windows
+
+**Acceso directo**. Abre la web en Safari, pulsa Compartir, Añadir a pantalla de inicio y activa Abrir como app web. No necesitas renovar una firma para esta opción.
+
+**Versión nativa**. La tarea [iPhone en GitHub Actions](https://github.com/Jonathan-stack-eng/jon-contabilidad/actions/workflows/iphone.yml) usa macOS, Xcode y el proyecto Capacitor para iOS 16 o superior. El resultado se empaqueta sin firma y no se instala tocando el archivo. Se necesita una firma válida para el dispositivo. Los secretos de Apple nunca deben subirse al repositorio.
+
+Si deseas usar una herramienta de terceros, consulta la [guía oficial de AltStore Classic en Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Instala AltServer y configura AltStore con tu propia cuenta. Guarda el IPA en Archivos del iPhone y selecciónalo desde My Apps en AltStore. Con una cuenta gratuita, renueva la firma antes de que transcurran siete días. Para acceder a los datos usa la misma cuenta de Jon Contabilidad que en la web.
 
 ## Probar en la computadora
 

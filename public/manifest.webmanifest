@@ -1,0 +1,12 @@
+{
+ "id":"/",
+ "name":"Jon Contabilidad",
+ "short_name":"Jon Contab.",
+ "lang":"es",
+ "start_url":"/",
+ "scope":"/",
+ "display":"standalone",
+ "background_color":"#112e37",
+ "theme_color":"#112e37",
+ "icons":[{"src":"/jon-icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}

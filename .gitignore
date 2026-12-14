@@ -14,3 +14,9 @@ dist/
 wrangler.local.jsonc
 *.apk
 *.aab
+*.ipa
+*.mobileprovision
+*.p8
+*.cer
+build/
+Payload/
