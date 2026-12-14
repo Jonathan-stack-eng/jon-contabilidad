@@ -1,0 +1,44 @@
+name: iPhone · IPA sin firmar
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/iphone.yml', 'ios/**']
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 12
+    env:
+      VITE_API_ORIGIN: https://jon-contabilidad.jon-contabilidad.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm i -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node --test && pnpm run sync:ios
+      - name: Compilar para iPhone
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER build
+      - name: Comprobar arquitectura y empaquetar
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          plutil -lint Payload/App.app/Info.plist
+          lipo -verify_arch arm64 Payload/App.app/App
+          grep -Fql "$VITE_API_ORIGIN" Payload/App.app/public/assets/*.js
+          /usr/bin/zip -qry Jon-Contabilidad-sin-firmar.ipa Payload
+          shasum -a 256 Jon-Contabilidad-sin-firmar.ipa > iphone.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jon-Contabilidad-iPhone
+          path: |
+            Jon-Contabilidad-sin-firmar.ipa
+            iphone.sha256
+          retention-days: 7
