@@ -1,6 +1,11 @@
 name: iPhone · IPA sin firmar
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-26-intel]
   push:
     paths: ['.github/workflows/iphone.yml', 'ios/**']
     branches: [main]
@@ -8,7 +13,7 @@ permissions:
   contents: read
 jobs:
   iphone:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 12
     env:
       VITE_API_ORIGIN: https://jon-contabilidad.jon-contabilidad.workers.dev
