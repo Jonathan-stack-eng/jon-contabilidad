@@ -1,0 +1,6 @@
+{
+  "appId": "com.jonathancabrera.contabilidad",
+  "appName": "Jon Contabilidad",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}

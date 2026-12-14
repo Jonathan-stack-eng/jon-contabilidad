@@ -1,0 +1,30 @@
+{
+  "name": "jon-contabilidad",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Jonathan Cabrera",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "vite build",
+    "test": "node --test",
+    "sync": "pnpm run build && cap sync android && cap copy ios",
+    "sync:ios": "pnpm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "lucide-react": "^0.575.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "prettier": "^3.10.2",
+    "vite": "8.4.3"
+  }
+}

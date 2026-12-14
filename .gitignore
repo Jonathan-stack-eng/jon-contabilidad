@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.sqlite*
+.env
+*.log
+*.jks
+*.keystore
+*.p12
+.DS_Store
