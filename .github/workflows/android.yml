@@ -25,7 +25,9 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: node --test
       - run: pnpm run build && pnpm exec cap sync android
-      - run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37 build-tools;37.0.0'
       - run: bash ./gradlew --no-daemon :app:assembleDebug
         working-directory: android
       - name: Verificar firma y calcular SHA-256
