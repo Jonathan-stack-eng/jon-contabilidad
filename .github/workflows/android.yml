@@ -10,6 +10,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      VITE_API_ORIGIN: https://jon-contabilidad.jon-contabilidad.workers.dev
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,6 +23,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Comprobar servicio HTTPS desde el runner
+        continue-on-error: true
+        run: curl --max-time 15 --fail --show-error "$VITE_API_ORIGIN/api/v1/health" | grep 'jon-contabilidad'
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: node --test
