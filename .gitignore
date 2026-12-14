@@ -7,3 +7,10 @@ dist/
 *.keystore
 *.p12
 .DS_Store
+.wrangler/
+.dev.vars*
+.env.*
+!.env.example
+wrangler.local.jsonc
+*.apk
+*.aab

@@ -22,6 +22,14 @@ import {
 } from "lucide-react";
 import { report } from "./reports";
 import "./theme.css";
+import {sample,change} from './book.js';
+let demo=null;
+async function cloudPassword(email,password){
+ const bytes=new TextEncoder()
+ const material=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveBits'])
+ const data=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes.encode('jon-contabilidad-v1:'+email.trim().toLowerCase())},material,256)
+ return Array.from(new Uint8Array(data),v=>v.toString(16).padStart(2,'0')).join('')
+}
 
 const mobile = Capacitor.isNativePlatform();
 let url = mobile
@@ -57,15 +65,29 @@ const presets = [
 ];
 let token = mobile ? "" : sessionStorage.getItem("jon-session") || "";
 async function api(path, body) {
+  if(path==='demo'){demo=sample();return structuredClone(demo)}
+  if(demo){
+    if(path==='logout'){demo=null;return {}}
+    if(path!=='ledger')change(demo,path,body)
+    return structuredClone(demo)
+  }
   if (
     mobile &&
     (!url ||
       !url.startsWith("https://") ||
-      !URL.canParse(url) ||
+      !/^https:\/\/[^/?#]+$/.test(url) ||
       new URL(url).origin !== url)
   )
     throw Error("Escribe el origen HTTPS de tu servidor contable.");
+  if(path==='login'||path==='register'){
+    const r=await fetch(url+'/api/v1/health',{redirect:'error',signal:AbortSignal.timeout(10000)})
+    if(!r.ok)throw Error('No se reconoce la API. Verifica la dirección HTTPS.')
+    const info=await r.json()
+    if(info.service!=='jon-contabilidad')throw Error('Este servidor no es Jon Contabilidad.')
+    if(info.auth==='cloud-v1')body={...body,password:await cloudPassword(body.email,body.password)}
+  }
   const r = await fetch(url + "/api/v1/" + path, {
+    redirect:'error',
     method: body ? "POST" : "GET",
     signal: AbortSignal.timeout(12000),
     headers: {
@@ -159,6 +181,7 @@ function Login({ busy, run, error }) {
               autoComplete={register ? "new-password" : "current-password"}
             />
           </label>
+          {register&&<label>Código de invitación de la nube<input name="invite" type="password" autoComplete="off" placeholder="Opcional para uso local"/></label>}
           {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={busy}>
             {busy ? "Conectando…" : register ? "Crear cuenta" : "Entrar"}{" "}
@@ -169,7 +192,7 @@ function Login({ busy, run, error }) {
           </button>
           <hr />
           <button type="button" disabled={busy} onClick={() => run("demo", {})}>
-            Explorar con datos de ejemplo
+            Probar sin conexión · Datos de ejemplo
           </button>
         </form>
       </section>

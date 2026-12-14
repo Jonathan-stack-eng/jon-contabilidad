@@ -100,6 +100,7 @@ export function service(db, publicOrigin = "") {
         res.writeHead(204);
         return res.end();
       }
+      if (req.method === "GET" && path==='/api/v1/health')return send({service:'jon-contabilidad',auth:'local'})
       if (req.method === "GET" && files.has(path)) {
         const [file, type] = files.get(path);
         res.setHeader("Content-Type", type);
