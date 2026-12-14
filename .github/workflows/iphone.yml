@@ -36,8 +36,8 @@ jobs:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           plutil -lint Payload/App.app/Info.plist
-          lipo -verify_arch arm64 Payload/App.app/App
-          grep -Fql "$VITE_API_ORIGIN" Payload/App.app/public/assets/*.js
+          xcrun lipo Payload/App.app/App -verify_arch arm64
+          grep -Fq "$VITE_API_ORIGIN" Payload/App.app/public/assets/*.js
           /usr/bin/zip -qry Jon-Contabilidad-sin-firmar.ipa Payload
           shasum -a 256 Jon-Contabilidad-sin-firmar.ipa > iphone.sha256
       - uses: actions/upload-artifact@v4
