@@ -581,3 +581,9 @@ dialog .line {
     padding: 16px;
   }
 }
+
+.intro>div:has(h1)::after{content:"";display:block;background:url('./ledger.svg?no-inline') left center/contain no-repeat;width:min(100%,310px);height:clamp(80px,12vh,118px);margin-top:24px}
+.access form{border-radius:20px;box-shadow:0 15px 50px #143f3910}
+.access input:focus-visible{outline:3px solid #48b9a34a;border-color:#16846c}
+@media(max-width:720px),(max-height:740px){.intro>div:has(h1)::after{display:none}}
+@media(max-width:720px){.intro br{display:inline}.intro h1{font-size:30px}.intro{background:#102c32 url('./ledger.svg?no-inline') right 7% bottom 28px/28% auto no-repeat}.intro h1{max-width:67%}.access input{font-size:16px}}
