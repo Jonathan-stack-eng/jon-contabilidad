@@ -38,6 +38,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund @capacitor/core@7.4.3 @capacitor/cli@7.4.3 @capacitor/android@7.4.3 vite@8.4.3 react@19.3.1 react-dom@19.3.1 lucide-react@0.575.0
           ./node_modules/.bin/vite build
           ./node_modules/.bin/cap add android
+          sed -i -E 's/versionCode [0-9]+/versionCode 4/;s/versionName "[^"]+"/versionName "1.0.2-beta.1"/' android/app/build.gradle
           sed -i 's/android:allowBackup="true"/android:allowBackup="false" android:usesCleartextTraffic="false"/' android/app/src/main/AndroidManifest.xml
       - uses: android-actions/setup-android@v3
         with:
