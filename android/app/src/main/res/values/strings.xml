@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Jon Contabilidad</string>
-    <string name="title_activity_main">Jon Contabilidad</string>
+    <string name="app_name">LibroClaro</string>
+    <string name="title_activity_main">LibroClaro</string>
     <string name="package_name">com.jonathancabrera.contabilidad</string>
     <string name="custom_url_scheme">com.jonathancabrera.contabilidad</string>
 </resources>

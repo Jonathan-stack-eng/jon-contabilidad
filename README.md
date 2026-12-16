@@ -1,4 +1,4 @@
-# Jon Contabilidad
+# LibroClaro
 
 Aplicación de partida doble para registrar movimientos, consultar saldos y preparar informes en web, Android e iOS.
 
@@ -33,7 +33,7 @@ La compilación de prueba usa el mismo código React con Capacitor 7.4.3 y Andro
 
 **Versión nativa**. La tarea [iPhone en GitHub Actions](https://github.com/Jonathan-stack-eng/jon-contabilidad/actions/workflows/iphone.yml) usa macOS, Xcode y el proyecto Capacitor para iOS 16 o superior. El resultado se empaqueta sin firma y no se instala tocando el archivo. Se necesita una firma válida para el dispositivo. Los secretos de Apple nunca deben subirse al repositorio.
 
-Si deseas usar una herramienta de terceros, consulta la [guía oficial de AltStore Classic en Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Instala AltServer y configura AltStore con tu propia cuenta. Guarda el IPA en Archivos del iPhone y selecciónalo desde My Apps en AltStore. Con una cuenta gratuita, renueva la firma antes de que transcurran siete días. Para acceder a los datos usa la misma cuenta de Jon Contabilidad que en la web.
+Si deseas usar una herramienta de terceros, consulta la [guía oficial de AltStore Classic en Windows](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows). Instala AltServer y configura AltStore con tu propia cuenta. Guarda el IPA en Archivos del iPhone y selecciónalo desde My Apps en AltStore. Con una cuenta gratuita, renueva la firma antes de que transcurran siete días. Para acceder a los datos usa la misma cuenta de LibroClaro que en la web.
 
 ## Probar en la computadora
 
@@ -46,7 +46,7 @@ node --test
 node server.js
 ```
 
-Abre [Jon Contabilidad](http://127.0.0.1:3045) y elige **Probar sin conexión**. La demostración de la interfaz se mantiene en memoria. Para conservar movimientos, elige **Registrarme**. Cada correo tiene su propio libro y puede iniciar sesión desde varios dispositivos. Usa el botón de sincronización para volver a consultar los datos.
+Abre [LibroClaro](http://127.0.0.1:3045) y elige **Probar sin conexión**. La demostración de la interfaz se mantiene en memoria. Para conservar movimientos, elige **Registrarme**. Cada correo tiene su propio libro y puede iniciar sesión desde varios dispositivos. Usa el botón de sincronización para volver a consultar los datos.
 
 ## Recorrido
 

@@ -1,6 +1,6 @@
 {
   "appId": "com.jonathancabrera.contabilidad",
-  "appName": "Jon Contabilidad",
+  "appName": "LibroClaro",
   "webDir": "dist",
   "server": { "androidScheme": "https" }
 }

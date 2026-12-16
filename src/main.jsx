@@ -83,7 +83,7 @@ async function api(path, body) {
     const r=await fetch(url+'/api/v1/health',{redirect:'error',signal:AbortSignal.timeout(10000)})
     if(!r.ok)throw Error('No se reconoce la API. Verifica la dirección HTTPS.')
     const info=await r.json()
-    if(info.service!=='jon-contabilidad')throw Error('Este servidor no es Jon Contabilidad.')
+    if(info.service!=='jon-contabilidad')throw Error('Este servidor no es LibroClaro.')
     if(info.auth==='cloud-v1')body={...body,password:await cloudPassword(body.email,body.password)}
   }
   const r = await fetch(url + "/api/v1/" + path, {
@@ -110,7 +110,7 @@ function Brand() {
       <b>
         <Landmark size={21} />
       </b>
-      Jon Contabilidad
+      LibroClaro
     </div>
   );
 }
@@ -594,7 +594,7 @@ function App() {
         <div className="author">
           Jonathan Cabrera
           <br />
-          Jon Contabilidad · USD
+          LibroClaro · USD
         </div>
       </aside>
       <main className="content">
