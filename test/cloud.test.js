@@ -34,6 +34,14 @@ test('Worker HTTPS con adaptador SQLite para las consultas D1',async t=>{
   await call('register',user,'',403)
   const a=await call('register',{...user,invite:env.JON_INVITE})
   const b=await call('login',user,'',200,'capacitor://localhost')
+  const limits=[]
+  env.ACCESS_LIMIT.limit=({key})=>{
+    limits.push(key)
+    return {success:!key.startsWith('account:')}
+  }
+  await call('login',user,'',429,'capacitor://localhost')
+  assert.match(limits[1],/^account:[a-f0-9]{64}$/)
+  assert.equal(limits.length,2)
   const row={request:crypto.randomUUID(),debit:'1102',credit:'4102',cents:2000,note:'Venta',date:'2026-12-14'}
   await call('entries',row,a.token,201)
   await call('entries',row,b.token,201)
