@@ -40,7 +40,7 @@ jobs:
           ./node_modules/.bin/cap add android
           sed -i -E 's/versionCode [0-9]+/versionCode 4/;s/versionName "[^"]+"/versionName "1.0.2-beta.1"/' android/app/build.gradle
           sed -i 's/android:allowBackup="true"/android:allowBackup="false" android:usesCleartextTraffic="false"/' android/app/src/main/AndroidManifest.xml
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
       - run: bash ./gradlew --no-daemon :app:assembleDebug
