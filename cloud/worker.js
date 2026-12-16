@@ -42,7 +42,10 @@ async function readBody(req) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    check(size <= 8192, "Solicitud demasiado grande.", 413);
+    if (size > 8192) {
+      await reader.cancel().catch(() => {});
+      check(false, "Solicitud demasiado grande.", 413);
+    }
     text += decoder.decode(value, { stream: true });
   }
   let b;
@@ -110,6 +113,14 @@ async function handle(req, env, ctx, headers) {
       typeof b.password === "string" && /^[a-f0-9]{64}$/.test(b.password),
       "Actualiza la aplicación.",
     );
+    if (path === "login") {
+      const key = "account:" + await digest(email);
+      check(
+        (await env.ACCESS_LIMIT.limit({ key })).success,
+        "Demasiados intentos. Espera un minuto.",
+        429,
+      );
+    }
     let id, book;
     if (path === "register") {
       check(

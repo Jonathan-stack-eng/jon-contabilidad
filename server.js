@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync } from "node:fs";
+import { pipeline } from "node:stream/promises";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { resolve } from "node:path";
@@ -30,7 +31,7 @@ async function hash(password, salt) {
 function assets() {
   const files = new Map();
   if (existsSync("dist/index.html")) {
-    files.set("/", [readFileSync("dist/index.html"), "text/html"]);
+    files.set("/", ["dist/index.html", "text/html"]);
     for (const name of readdirSync("dist/assets")) {
       const mime = {
         css: "text/css",
@@ -39,7 +40,7 @@ function assets() {
       }[name.split(".").pop()];
       if (mime)
         files.set("/assets/" + name, [
-          readFileSync("dist/assets/" + name),
+          "dist/assets/" + name,
           mime,
         ]);
     }
@@ -106,7 +107,8 @@ export function service(db, publicOrigin = "") {
         res.setHeader("Content-Type", type);
         if (path !== "/")
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-        return res.end(file);
+        await pipeline(createReadStream(file), res);
+        return;
       }
       const get = req.method === "GET";
       check(get || req.method === "POST", "Método no permitido", 405);
@@ -219,6 +221,7 @@ export function service(db, publicOrigin = "") {
       routes.get(path)(db, uid, body);
       send(snapshot(db, uid), 201);
     } catch (e) {
+      if (res.destroyed || res.headersSent) return;
       if (!e.status) console.error("Error interno", e.code);
       send(
         { error: e.status ? e.message : "Error del servidor." },
