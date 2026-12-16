@@ -1,17 +1,31 @@
 # Jon Contabilidad
 
-Aplicación de Jonathan Cabrera para gestionar las cuentas de un negocio en USD. La web en React y los proyectos de Capacitor para Android e iOS utilizan una API Node.js con SQLite. Este repositorio privado es independiente de la tienda y del servicio de pagos.
+Aplicación de partida doble para registrar movimientos, consultar saldos y preparar informes en web, Android e iOS.
+
+[Probar con datos de ejemplo](https://jon-contabilidad.jon-contabilidad.workers.dev) · [Beta para Android e iPhone](https://github.com/Jonathan-stack-eng/jon-contabilidad/releases/tag/ios-prueba-49657019712)
+
+Una venta a crédito aumenta los ingresos antes de que entre dinero en caja. Diseñé el diario y los informes para poder seguir esa diferencia desde el registro de la venta hasta el último cobro.
+
+![Panel del negocio ficticio Taller Horizonte con saldos, ingresos, gastos y cuentas pendientes](docs/vista.png)
+
+**Prueba el flujo.** Elige **Probar sin conexión**, registra una venta a crédito de 100 USD y un cobro de 40 USD para el mismo cliente. El saldo por cobrar aumenta en 60 USD y el cobro no vuelve a contabilizarse como ingreso.
+
+## Decisiones de implementación
+
+- El [libro diario](src/book.js) registra importes enteros en centavos. Una clave por operación evita duplicados al reintentar y las correcciones crean asientos inversos.
+- Los [informes](src/reports.js) calculan el resultado del período y los saldos al cierre. Las [pruebas del libro](test/ledger.test.js) cubren las reglas contables.
+- React y Capacitor comparten interfaz. La API local usa Node.js y SQLite. En [Cloudflare Workers](cloud/worker.js), D1 guarda una versión del libro para detectar escrituras simultáneas.
 
 ## Probar desde el celular
 
-Abre [Jon Contabilidad en HTTPS](https://jon-contabilidad.jon-contabilidad.workers.dev) en Safari o Chrome. En Android, la [versión privada de prueba](https://github.com/Jonathan-stack-eng/jon-contabilidad/releases/tag/v1.0.0-prueba) incluye la APK con el servidor configurado. Inicia sesión en GitHub con una cuenta que tenga acceso al repositorio.
+Abre la web en Safari o Chrome. La [beta móvil](https://github.com/Jonathan-stack-eng/jon-contabilidad/releases/tag/ios-prueba-49657019712) incluye el APK y el IPA sin firmar.
 
 1. Pulsa **Probar sin conexión** para explorar un negocio ficticio. Los cambios del ejemplo se pierden al salir o recargar.
 2. Para sincronizar, pulsa **Registrarme** y usa el código de invitación entregado por separado. Elige una contraseña única de al menos 12 caracteres. Nunca envíes el código ni la contraseña al repositorio.
 3. Desde el otro dispositivo inicia sesión con el mismo correo y contraseña. Pulsa **Sincronizar** después de guardar en el primer dispositivo.
 4. El libro remoto empieza vacío. La base SQLite del equipo, las sesiones y las cuentas locales permanecen separadas de la nube.
 
-La compilación privada usa el mismo código React con Capacitor 7.4.3 y Android SDK 35 en GitHub Actions. El proyecto nativo principal mantiene Capacitor 9. La APK tiene firma de depuración temporal. Una compilación posterior puede requerir desinstalar la anterior si cambia la firma. No se distribuye por Play Store. Para iPhone se ofrece acceso web y un flujo de compilación de IPA para firma personal.
+La compilación de prueba usa el mismo código React con Capacitor 7.4.3 y Android SDK 35 en GitHub Actions. El proyecto nativo principal mantiene Capacitor 9. La APK tiene firma de depuración temporal. Una compilación posterior puede requerir desinstalar la anterior si cambia la firma. No se distribuye por Play Store. Para iPhone se ofrece acceso web y un flujo de compilación de IPA para firma personal.
 
 ## iPhone desde Windows
 
@@ -81,3 +95,7 @@ La interfaz es React web empaquetada con [Capacitor](https://capacitorjs.com/doc
 ## Alcance
 
 Versión para pruebas de gestión interna con un libro por usuario. Sin conciliación bancaria automática, facturación fiscal, cálculo tributario, cierres bloqueados ni permisos multiusuario en una misma empresa. La fecha predeterminada usa UTC−5. El catálogo y el diario se cargan completos. Antes de usar datos reales revisa el plan de cuentas con tu contador, restringe el registro, configura copias de seguridad de SQLite y prueba la restauración. La exportación CSV del diario no es una copia completa.
+
+---
+
+[Jonathan Cabrera](https://github.com/Jonathan-stack-eng) · [LinkedIn](https://www.linkedin.com/in/jonathan-cabrera-16b753243/)
