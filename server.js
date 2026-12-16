@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createReadStream, existsSync, readdirSync } from "node:fs";
+import { readFileSync, statSync, createReadStream, existsSync, readdirSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -55,6 +55,17 @@ export function service(db, publicOrigin = "") {
       "JON_ORIGIN debe ser HTTPS sin barra final.",
     );
   const files = assets();
+  // Mantener solo recursos públicos pequeños hasta el próximo reinicio.
+  const cached = new Map();
+  let remaining = 512 * 1024;
+  for (const [filename] of files.values()) {
+    if (cached.has(filename)) continue;
+    const stat = statSync(filename, { throwIfNoEntry: false });
+    if (!stat?.isFile() || stat.size > Math.min(remaining, 256 * 1024)) continue;
+    const content = readFileSync(filename);
+    cached.set(filename, content);
+    remaining -= content.length;
+  }
   let active = 0,
     count = 0,
     until = 0;
@@ -107,6 +118,8 @@ export function service(db, publicOrigin = "") {
         res.setHeader("Content-Type", type);
         if (path !== "/")
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        const content = cached.get(file);
+        if (content) return res.end(content);
         await pipeline(createReadStream(file), res);
         return;
       }
