@@ -481,11 +481,14 @@ function App() {
   ]
     .sort()
     .reverse();
-  const { totals, selected, net } = report(accounts, entries, month);
-  const asOf = entries.filter((e) => !month || e.date.slice(0, 7) <= month);
-  const { balances, totals: closing, net: earnings } = report(accounts, asOf);
+  const periodReport = report(accounts, entries, month);
+  const { totals, selected, net } = periodReport;
+  const { balances, totals: closing, net: earnings } = month
+    ? report(accounts, entries.filter((e) => e.date.slice(0, 7) <= month))
+    : periodReport;
   const balance = (code) => balances.get(code).balance;
-  const matches = (s) => s.toLowerCase().includes(query.trim().toLowerCase());
+  const searchTerm = query.trim().toLowerCase();
+  const matches = (s) => s.toLowerCase().includes(searchTerm);
   const visible = selected.filter(
     (e) =>
       (!filter || [e.debit, e.credit, e.contact].includes(filter)) &&
