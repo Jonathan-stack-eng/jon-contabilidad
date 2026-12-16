@@ -2,7 +2,7 @@ export function report(accounts, entries, month = "") {
   const balances = new Map(
     accounts.map((a) => [a.code, { ...a, debit: 0, credit: 0, balance: 0 }]),
   );
-  const selected = entries.filter((e) => !month || e.date.startsWith(month));
+  const selected = month ? entries.filter((e) => e.date.startsWith(month)) : entries;
   const totals = { Activo: 0, Pasivo: 0, Patrimonio: 0, Ingreso: 0, Gasto: 0 };
   for (const e of selected) {
     balances.get(e.debit).debit += e.cents;
@@ -15,4 +15,22 @@ export function report(accounts, entries, month = "") {
     totals[a.kind] += a.balance;
   }
   return { balances, totals, selected, net: totals.Ingreso - totals.Gasto };
+}
+
+export function closingEntries(entries, month) {
+  return month ? entries.filter(e => e.date.slice(0, 7) <= month) : entries;
+}
+
+export function contactBalances(entries) {
+  const balances = new Map();
+  for (const {contact, debit, credit, cents} of entries) {
+    if (contact == null) continue;
+    const row = balances.get(contact) ?? { receivable: 0, payable: 0 };
+    if (debit === "1201") row.receivable += cents;
+    if (credit === "1201") row.receivable -= cents;
+    if (credit === "2101") row.payable += cents;
+    if (debit === "2101") row.payable -= cents;
+    balances.set(contact, row);
+  }
+  return balances;
 }

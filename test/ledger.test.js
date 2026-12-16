@@ -8,9 +8,9 @@ import {
   contact,
   post,
   snapshot,
-} from "../api/ledger.js";
+} from "../src/ledger.js";
 import { service } from "../server.js";
-import { report } from "../src/reports.js";
+import { report, closingEntries, contactBalances } from "../src/reports.js";
 
 const sale = () => ({
   request: randomUUID(),
@@ -118,4 +118,16 @@ test("Sesiones web y móviles, registro, datos de muestra y cierre", async (t) =
   await api("logout", {}, a.token);
   await api("ledger", undefined, a.token, 401);
   assert.equal((await api("ledger", undefined, b.token)).entries.length, 1);
+});
+
+test("Saldos por contacto acumulados al cierre y abonos posteriores", () => {
+  const entries = [
+    { contact: 1, date: "2026-01-10", debit: "1201", credit: "4101", cents: 600 },
+    { contact: 2, date: "2026-02-10", debit: "5101", credit: "2101", cents: 400 },
+    { contact: 1, date: "2026-03-10", debit: "1101", credit: "1201", cents: 200 },
+  ];
+  const feb = contactBalances(closingEntries(entries, "2026-02"));
+  assert.deepEqual(feb.get(1), { receivable: 600, payable: 0 });
+  assert.deepEqual(feb.get(2), { receivable: 0, payable: 400 });
+  assert.equal(contactBalances(closingEntries(entries, "")).get(1).receivable, 400);
 });

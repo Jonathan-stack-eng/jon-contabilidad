@@ -14,7 +14,7 @@ import {
   account,
   contact,
   post,
-} from "./api/ledger.js";
+} from "./src/ledger.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 const secret = () => randomBytes(32).toString("hex");

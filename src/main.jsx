@@ -20,7 +20,7 @@ import {
   Scale,
   Network,
 } from "lucide-react";
-import { report } from "./reports";
+import { report, closingEntries, contactBalances } from "./reports";
 import "./theme.css";
 import {sample,change} from './book.js';
 let demo=null;
@@ -481,10 +481,12 @@ function App() {
   ]
     .sort()
     .reverse();
+  const asOf = closingEntries(entries, month);
+  const byContact = page === 3 ? contactBalances(asOf) : null;
   const periodReport = report(accounts, entries, month);
   const { totals, selected, net } = periodReport;
   const { balances, totals: closing, net: earnings } = month
-    ? report(accounts, entries.filter((e) => e.date.slice(0, 7) <= month))
+    ? report(accounts, asOf)
     : periodReport;
   const balance = (code) => balances.get(code).balance;
   const searchTerm = query.trim().toLowerCase();
@@ -770,10 +772,7 @@ function App() {
                       matches(c.name + " " + c.info + " " + c.kind),
                     )
                     .map((c) => {
-                      const { balances: person } = report(
-                        accounts,
-                        asOf.filter((e) => e.contact === c.id),
-                      );
+                      const person = byContact.get(c.id);
                       return (
                         <div key={c.id} className="item">
                           <div className="grow">
@@ -782,8 +781,8 @@ function App() {
                               {c.kind} · {c.info}
                             </span>
                             <span>
-                              Por cobrar {usd(person.get("1201").balance)} · Por
-                              pagar {usd(person.get("2101").balance)}
+                              Por cobrar {usd(person?.receivable ?? 0)} · Por
+                              pagar {usd(person?.payable ?? 0)}
                             </span>
                           </div>
                           <button onClick={() => editor("contacts", c)}>

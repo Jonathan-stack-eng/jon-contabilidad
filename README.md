@@ -6,7 +6,7 @@ Aplicación de partida doble para registrar movimientos, consultar saldos y prep
 
 Una venta a crédito aumenta los ingresos antes de que entre dinero en caja. Diseñé el diario y los informes para poder seguir esa diferencia desde el registro de la venta hasta el último cobro.
 
-![Panel del negocio ficticio Taller Horizonte con saldos, ingresos, gastos y cuentas pendientes](docs/vista.png)
+![Panel del negocio ficticio Taller Horizonte con saldos, ingresos, gastos y cuentas pendientes](.github/vista.png)
 
 **Prueba el flujo.** Elige **Probar sin conexión**, registra una venta a crédito de 100 USD y un cobro de 40 USD para el mismo cliente. El saldo por cobrar aumenta en 60 USD y el cobro no vuelve a contabilizarse como ingreso.
 
