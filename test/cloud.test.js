@@ -25,6 +25,10 @@ test('Worker HTTPS con adaptador SQLite para las consultas D1',async t=>{
   const call=async(path,body,token='',status=200,origin='https://localhost')=>{
     const req=new Request('https://shop.example/api/v1/'+path,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,headers:{'Content-Type':'application/json',Origin:origin,Authorization:'Bearer '+token}})
     const r=await worker.fetch(req,env,{waitUntil(){}})
+    if (status < 300 && ['ledger','entries'].includes(path)) {
+      assert.match(r.headers.get('Content-Type'), /^application\/json/)
+      assert.equal(r.headers.get('Cache-Control'), 'no-store')
+    }
     const data=await r.json()
     assert.equal(r.status,status,JSON.stringify(data.error))
     return data
@@ -43,9 +47,10 @@ test('Worker HTTPS con adaptador SQLite para las consultas D1',async t=>{
   assert.match(limits[1],/^account:[a-f0-9]{64}$/)
   assert.equal(limits.length,2)
   const row={request:crypto.randomUUID(),debit:'1102',credit:'4102',cents:2000,note:'Venta',date:'2026-12-14'}
-  await call('entries',row,a.token,201)
+  const created=await call('entries',row,a.token,201)
   await call('entries',row,b.token,201)
   const copy=await call('ledger',null,b.token)
+  assert.deepEqual(copy,created)
   assert.equal(copy.entries.length,1)
   await call('entries',{request:crypto.randomUUID(),date:row.date,reversal:1},b.token,201)
   await call('logout',{},a.token)

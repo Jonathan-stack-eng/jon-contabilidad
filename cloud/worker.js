@@ -191,13 +191,17 @@ async function handle(req, env, ctx, headers) {
     .bind(hash, Date.now())
     .first();
   check(row, "Inicia sesión de nuevo.", 401);
-  const book = JSON.parse(row.payload);
-  if (method === "GET" && path === "ledger") return respond(book);
+  if (method === "GET" && path === "ledger") {
+    // D1 ya contiene el JSON validado al guardar cada revisión.
+    headers.set("Content-Type", "application/json");
+    return new Response(row.payload, { headers });
+  }
   check(
     method === "POST" && ["accounts", "contacts", "entries"].includes(path),
     "Ruta desconocida.",
     404,
   );
+  const book = JSON.parse(row.payload);
   const payload = JSON.stringify(change(book, path, await readBody(req)));
   check(
     bytes.encode(payload).length < 1500000,
@@ -215,7 +219,8 @@ async function handle(req, env, ctx, headers) {
     "El libro cambió en otro dispositivo. Sincroniza e inténtalo otra vez.",
     409,
   );
-  return respond(book, 201);
+  headers.set("Content-Type", "application/json");
+  return new Response(payload, { status: 201, headers });
 }
 export default {
   async fetch(req, env, ctx) {
