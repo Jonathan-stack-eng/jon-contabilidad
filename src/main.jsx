@@ -20,7 +20,7 @@ import {
   Scale,
   Network,
 } from "lucide-react";
-import { report, closingEntries, contactBalances } from "./reports";
+import { report, closingEntries, contactBalances, monthlyTotals } from "./reports";
 import "./theme.css";
 import {sample,change} from './book.js';
 let demo=null;
@@ -506,11 +506,10 @@ function App() {
     ["Gastos", totals.Gasto, ArrowDownRight],
     ["Resultado", net, Scale],
   ];
-  const timeline = months
+  const timeline = monthlyTotals(accounts, entries, months
     .filter((m) => !month || m <= month)
     .slice(0, 6)
-    .reverse()
-    .map((m) => ({ m, ...report(accounts, entries, m).totals }));
+    .reverse());
   const peak = Math.max(
     1,
     ...timeline.flatMap((x) => [Math.abs(x.Ingreso), Math.abs(x.Gasto)]),

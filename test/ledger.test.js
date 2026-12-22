@@ -10,7 +10,7 @@ import {
   snapshot,
 } from "../src/ledger.js";
 import { service } from "../server.js";
-import { report, closingEntries, contactBalances } from "../src/reports.js";
+import { report, closingEntries, contactBalances, monthlyTotals } from "../src/reports.js";
 
 const sale = () => ({
   request: randomUUID(),
@@ -130,4 +130,16 @@ test("Saldos por contacto acumulados al cierre y abonos posteriores", () => {
   assert.deepEqual(feb.get(1), { receivable: 600, payable: 0 });
   assert.deepEqual(feb.get(2), { receivable: 0, payable: 400 });
   assert.equal(contactBalances(closingEntries(entries, "")).get(1).receivable, 400);
+});
+
+
+test("La serie mensual conserva el orden y los meses sin movimientos", () => {
+  const accounts = [{code:"1000",kind:"Activo"},{code:"4000",kind:"Ingreso"}];
+  const entries = [
+    {date:"2026-01-01",debit:"1000",credit:"4000",cents:123},
+    {date:"2026-03-10",debit:"1000",credit:"4000",cents:450},
+  ];
+  const months = ["2026-02","2026-03","2026-01"];
+  assert.deepEqual(monthlyTotals(accounts, entries, months),
+    months.map(m => ({m, ...report(accounts, entries, m).totals})));
 });

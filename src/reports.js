@@ -34,3 +34,9 @@ export function contactBalances(entries) {
   }
   return balances;
 }
+
+export function monthlyTotals(accounts, entries, months) {
+  const grouped = new Map(months.map(month => [month, []]));
+  for (const entry of entries) grouped.get(entry.date.slice(0, 7))?.push(entry);
+  return months.map(m => ({ m, ...report(accounts, grouped.get(m)).totals }));
+}
